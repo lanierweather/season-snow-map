@@ -38,8 +38,10 @@ else:
     srcf, pre = open(sys.argv[1]), sys.argv[2]
 src = None
 FS = int(sys.argv[sys.argv.index('--font-size') + 1]) if '--font-size' in sys.argv else 34
-FONT = os.path.join(os.path.dirname(os.path.abspath(__file__)), 'fonts', 'Poppins-Bold.ttf')
-if not os.path.exists(FONT): FONT = '/usr/share/fonts/truetype/google-fonts/Poppins-Bold.ttf'
+_here = os.path.dirname(os.path.abspath(__file__))
+FONT = next((f for f in [os.path.join(_here, 'Poppins-Bold.ttf'), os.path.join(_here, 'fonts', 'Poppins-Bold.ttf'),
+             '/usr/share/fonts/truetype/google-fonts/Poppins-Bold.ttf'] if os.path.exists(f)), None)
+if FONT is None: raise SystemExit('Poppins-Bold.ttf not found next to snowmap.py')
 W, E, S, N = -125.5, -66.0, 24.0, 50.0
 # Matches the FOX4 'Total Snow So Far This Season' legend (colors sampled from the on-air graphic)
 LEVELS = [0.1, 1, 3, 6, 12, 18, 24, 36, 48, 60, 72, 84, 999]
