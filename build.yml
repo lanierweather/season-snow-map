@@ -1,0 +1,28 @@
+name: Build season snowfall KMZ
+on:
+  schedule:
+    - cron: '17 13 * * *'      # daily, ~7:17 AM CST / 8:17 AM CDT
+  workflow_dispatch:            # "Run workflow" button for a manual refresh
+permissions:
+  contents: read
+  pages: write
+  id-token: write
+concurrency: { group: pages, cancel-in-progress: true }
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    environment: { name: github-pages }
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with: { python-version: '3.12' }
+      - run: pip install numpy scipy matplotlib pillow
+      - name: Build KMZ files
+        run: |
+          mkdir -p public
+          python snowmap.py --fetch public/season_snow
+          cp public/season_snow_MAP.kmz public/season_snow.kmz
+          echo "<html><body><h3>Season snowfall KMZ</h3><p>Built $(date -u)</p><ul>$(cd public && for f in *.kmz; do echo "<li><a href=\"$f\">$f</a></li>"; done)</ul></body></html>" > public/index.html
+      - uses: actions/upload-pages-artifact@v3
+        with: { path: public }
+      - uses: actions/deploy-pages@v4
